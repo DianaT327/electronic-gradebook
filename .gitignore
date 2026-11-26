@@ -1,0 +1,16 @@
+# Настройки Eclipse
+.project
+.buildpath
+.settings/
+.metadata/
+
+# Локальные настройки приложения
+/config/database.php
+.env
+
+# Журналы ошибок
+*.log
+
+# Временные файлы операционной системы
+.DS_Store
+Thumbs.db
