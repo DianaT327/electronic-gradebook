@@ -1,18 +1,23 @@
 <?php
-$title = "Электронная зачётная книжка";
-?>
 
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <title><?= $title ?></title>
-</head>
-<body>
-    <h1><?= $title ?></h1>
+require_once __DIR__ . '/../app/core/Router.php';
+require_once __DIR__ . '/../app/models/User.php';
+require_once __DIR__ . '/../app/controllers/HomeController.php';
 
-    <p>Приложение успешно запущено!</p>
+$db = require __DIR__ . '/../config/connection.php';
 
-    <p>Версия PHP: <?= PHP_VERSION ?></p>
-</body>
-</html>
+$router = new Router();
+$userModel = new User($db);
+$homeController = new HomeController();
+
+$router->add('GET', 'home', [$homeController, 'index']);
+
+$method = $_SERVER['REQUEST_METHOD'];
+$route = $_GET['route'] ?? 'home';
+
+if (!is_string($route)) {
+    http_response_code(400);
+    exit('Некорректный запрос');
+}
+
+$router->dispatch($method, $route);
