@@ -3,7 +3,7 @@ USE electronic_gradebook;
 START TRANSACTION;
 
 -- Создание учётных записей --
-SET @password_hash = '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.';
+SET @password_hash = '$2y$10$ftQoT.1IPyp0Li/9iIwRIeHlR8RtaxzNr9NXCH3wWG7q.l9sFy1ia';
 
 INSERT INTO users (id, login, password_hash, role) VALUES
 (1, 'admin', @password_hash, 'ADMIN'),

@@ -1,23 +1,58 @@
 <?php
 
-require_once __DIR__ . '/../app/core/Router.php';
-require_once __DIR__ . '/../app/models/User.php';
-require_once __DIR__ . '/../app/controllers/HomeController.php';
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
+error_reporting(E_ALL);
 
-$db = require __DIR__ . '/../config/connection.php';
-
-$router = new Router();
-$userModel = new User($db);
-$homeController = new HomeController();
-
-$router->add('GET', 'home', [$homeController, 'index']);
-
-$method = $_SERVER['REQUEST_METHOD'];
-$route = $_GET['route'] ?? 'home';
-
-if (!is_string($route)) {
-    http_response_code(400);
-    exit('Некорректный запрос');
+try {
+    require_once __DIR__ . '/../app/core/Router.php';
+    require_once __DIR__ . '/../app/core/Session.php';
+    require_once __DIR__ . '/../app/core/Csrf.php';
+    require_once __DIR__ . '/../app/core/Auth.php';
+    
+    require_once __DIR__ . '/../app/models/User.php';
+    
+    require_once __DIR__ . '/../app/controllers/HomeController.php';
+    require_once __DIR__ . '/../app/controllers/AuthController.php';
+    require_once __DIR__ . '/../app/controllers/DashboardController.php';
+    
+    Session::start();
+    
+    $db = require __DIR__ . '/../config/connection.php';
+    
+    $router = new Router();
+    $userModel = new User($db);
+    $auth = new Auth($userModel);
+    
+    $homeController = new HomeController();
+    $authController = new AuthController($userModel);
+    $dashboardController = new DashboardController($auth);
+    
+    $router->add('GET', 'home', [$homeController, 'index']);
+    
+    $router->add('GET', 'login', [$authController, 'showLogin']);
+    $router->add('POST', 'login', [$authController, 'login']);
+    $router->add('POST', 'logout', [$authController, 'logout']);
+    
+    $router->add('GET', 'dashboard', [$dashboardController, 'index']);
+    $router->add('GET', 'admin', [$dashboardController, 'admin']);
+    $router->add('GET', 'teacher', [$dashboardController, 'teacher']);
+    $router->add('GET', 'student', [$dashboardController, 'student']);
+    
+    $method = $_SERVER['REQUEST_METHOD'];
+    $route = $_GET['route'] ?? 'dashboard';
+    
+    if (!is_string($route)) {
+        http_response_code(400);
+        exit('Некорректный запрос');
+    }
+    
+    $router->dispatch($method, $route);
+    
+} catch (Throwable $e) {
+    error_log($e->getMessage());
+    
+    http_response_code(500);
+    
+    echo 'Внутренняя ошибка сервера. Попробуйте позже.';
 }
-
-$router->dispatch($method, $route);
