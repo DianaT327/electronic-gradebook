@@ -12,11 +12,13 @@ try {
     
     require_once __DIR__ . '/../app/models/User.php';
     require_once __DIR__ . '/../app/models/Statistics.php';
+    require_once __DIR__ . '/../app/models/Department.php';
     
     require_once __DIR__ . '/../app/controllers/HomeController.php';
     require_once __DIR__ . '/../app/controllers/AuthController.php';
     require_once __DIR__ . '/../app/controllers/DashboardController.php';
     require_once __DIR__ . '/../app/controllers/AdminController.php';
+    require_once __DIR__ . '/../app/controllers/DepartmentController.php';
     
     Session::start();
     
@@ -26,6 +28,7 @@ try {
     
     $userModel = new User($db);
     $statisticsModel = new Statistics($db);
+    $departmentModel = new Department($db);
     
     $auth = new Auth($userModel);
     
@@ -36,6 +39,10 @@ try {
         $auth,
         $statisticsModel
         );
+    $departmentController = new DepartmentController(
+        $auth,
+        $departmentModel
+        );
     
     $router->add('GET', 'home', [$homeController, 'index']);
     $router->add('GET', 'login', [$authController, 'showLogin']);
@@ -43,6 +50,17 @@ try {
     $router->add('POST', 'logout', [$authController, 'logout']);
     $router->add('GET', 'dashboard', [$dashboardController, 'index']);
     $router->add('GET', 'admin', [$adminController, 'index']);
+    $router->add('GET', 'admin/departments',
+        [$departmentController, 'index']);
+    
+    $router->add('POST', 'admin/departments/create',
+        [$departmentController, 'create']);
+    
+    $router->add('POST', 'admin/departments/update',
+        [$departmentController, 'update']);
+    
+    $router->add('POST', 'admin/departments/delete',
+        [$departmentController, 'delete']);
     $router->add('GET', 'teacher', [$dashboardController, 'teacher']);
     $router->add('GET', 'student', [$dashboardController, 'student']);
     
