@@ -15,6 +15,7 @@ class DepartmentController
 
     public function index(): void
     {
+        $user = $this->auth->requireRole('ADMIN');
 
         $title = 'Кафедры';
         $activePage = 'departments';
