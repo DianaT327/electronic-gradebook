@@ -29,16 +29,6 @@ class DashboardController
         exit;
     }
 
-    public function admin(): void
-    {
-        $user = $this->auth->requireRole('ADMIN');
-
-        $title = 'Панель администратора';
-        $csrfToken = Csrf::token();
-
-        require __DIR__ . '/../views/dashboard.php';
-    }
-
     public function teacher(): void
     {
         $user = $this->auth->requireRole('TEACHER');

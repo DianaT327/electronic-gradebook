@@ -134,3 +134,143 @@ input:focus {
     border-radius: 10px;
     padding: 24px;
 }
+
+.app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--primary);
+    color: white;
+    padding: 18px 24px;
+    min-height: 64px;
+}
+
+.app-brand {
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.header-user {
+    font-size: 14px;
+}
+
+.app-layout {
+    display: flex;
+    min-height: calc(100vh - 64px);
+}
+
+.sidebar {
+    width: 240px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-title {
+    color: var(--muted);
+    font-size: 12px;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.nav-link {
+    display: block;
+    padding: 12px 14px;
+    color: var(--text);
+    text-decoration: none;
+    border-radius: 6px;
+}
+
+.nav-link:hover {
+    background: var(--background);
+}
+
+.nav-link.active {
+    background: #e2eaf4;
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.sidebar-logout {
+    margin-top: auto;
+    padding-top: 24px;
+}
+
+.app-content {
+    flex: 1;
+    min-width: 0;
+    padding: 32px;
+}
+
+.page-title {
+    font-size: 28px;
+    margin: 0 0 8px;
+}
+
+.page-description {
+    color: var(--muted);
+    margin: 0 0 24px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+}
+
+.stat-value {
+    font-size: 32px;
+    font-weight: 600;
+    color: var(--primary);
+    margin-bottom: 8px;
+}
+
+.stat-label {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.card h2 {
+    margin-top: 0;
+}
+
+@media (max-width: 768px) {
+    .app-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .app-layout {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .app-content {
+        padding: 20px;
+    }
+}

@@ -11,31 +11,38 @@ try {
     require_once __DIR__ . '/../app/core/Auth.php';
     
     require_once __DIR__ . '/../app/models/User.php';
+    require_once __DIR__ . '/../app/models/Statistics.php';
     
     require_once __DIR__ . '/../app/controllers/HomeController.php';
     require_once __DIR__ . '/../app/controllers/AuthController.php';
     require_once __DIR__ . '/../app/controllers/DashboardController.php';
+    require_once __DIR__ . '/../app/controllers/AdminController.php';
     
     Session::start();
     
     $db = require __DIR__ . '/../config/connection.php';
     
     $router = new Router();
+    
     $userModel = new User($db);
+    $statisticsModel = new Statistics($db);
+    
     $auth = new Auth($userModel);
     
     $homeController = new HomeController();
     $authController = new AuthController($userModel);
     $dashboardController = new DashboardController($auth);
+    $adminController = new AdminController(
+        $auth,
+        $statisticsModel
+        );
     
     $router->add('GET', 'home', [$homeController, 'index']);
-    
     $router->add('GET', 'login', [$authController, 'showLogin']);
     $router->add('POST', 'login', [$authController, 'login']);
     $router->add('POST', 'logout', [$authController, 'logout']);
-    
     $router->add('GET', 'dashboard', [$dashboardController, 'index']);
-    $router->add('GET', 'admin', [$dashboardController, 'admin']);
+    $router->add('GET', 'admin', [$adminController, 'index']);
     $router->add('GET', 'teacher', [$dashboardController, 'teacher']);
     $router->add('GET', 'student', [$dashboardController, 'student']);
     
@@ -51,8 +58,6 @@ try {
     
 } catch (Throwable $e) {
     error_log($e->getMessage());
-    
     http_response_code(500);
-    
     echo 'Внутренняя ошибка сервера. Попробуйте позже.';
 }
