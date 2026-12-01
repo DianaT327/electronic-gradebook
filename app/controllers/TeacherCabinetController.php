@@ -33,6 +33,18 @@ class TeacherCabinetController
 
         require __DIR__ . '/../views/teacher/dashboard.php';
     }
+    
+    public function profile(): void
+    {
+        $user = $this->auth->requireRole('TEACHER');
+        $teacher = $this->getTeacher($user);
+        
+        $title = 'Профиль преподавателя';
+        $activePage = 'profile';
+        $csrfToken = Csrf::token();
+        
+        require __DIR__ . '/../views/teacher/profile.php';
+    }
 
     private function getTeacher(array $user): array
     {

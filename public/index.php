@@ -120,6 +120,13 @@ try {
         [$departmentController, 'delete']);
     $router->add('GET', 'teacher', [$teacherCabinetController, 'index']);
     $router->add('GET', 'teacher/workload', [$teacherCabinetController, 'workload']);
+    
+    $router->add(
+        'GET',
+        'teacher/profile',
+        [$teacherCabinetController, 'profile']
+        );
+    
     $router->add(
         'GET',
         'teacher/grades',
@@ -137,6 +144,7 @@ try {
         'teacher/grades/save',
         [$teacherGradeController, 'save']
         );
+    
     $router->add('GET', 'student', [$dashboardController, 'student']);
     $router->add('GET', 'admin/groups',
         [$groupController, 'index']);
