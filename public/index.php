@@ -17,6 +17,7 @@ try {
     require_once __DIR__ . '/../app/models/Teacher.php';
     require_once __DIR__ . '/../app/models/Student.php';
     require_once __DIR__ . '/../app/models/Subject.php';
+    require_once __DIR__ . '/../app/models/Curriculum.php';
     
     require_once __DIR__ . '/../app/controllers/HomeController.php';
     require_once __DIR__ . '/../app/controllers/AuthController.php';
@@ -27,6 +28,7 @@ try {
     require_once __DIR__ . '/../app/controllers/TeacherController.php';
     require_once __DIR__ . '/../app/controllers/StudentController.php';
     require_once __DIR__ . '/../app/controllers/SubjectController.php';
+    require_once __DIR__ . '/../app/controllers/CurriculumController.php';
     
     Session::start();
     
@@ -41,6 +43,7 @@ try {
     $teacherModel = new Teacher($db);
     $studentModel = new Student($db);
     $subjectModel = new Subject($db);
+    $curriculumModel = new Curriculum($db);
     
     $auth = new Auth($userModel);
     
@@ -73,6 +76,13 @@ try {
         $auth,
         $subjectModel,
         $departmentModel
+        );
+    $curriculumController = new CurriculumController(
+        $auth,
+        $curriculumModel,
+        $groupModel,
+        $subjectModel,
+        $teacherModel
         );
     
     $router->add('GET', 'home', [$homeController, 'index']);
@@ -132,6 +142,24 @@ try {
     $router->add('GET', 'admin/subjects/edit', [$subjectController, 'showEdit']);
     $router->add('POST', 'admin/subjects/update', [$subjectController, 'update']);
     $router->add('POST', 'admin/subjects/delete', [$subjectController, 'delete']);
+    
+    $router->add('GET', 'admin/curriculum',
+        [$curriculumController, 'index']);
+    
+    $router->add('GET', 'admin/curriculum/create',
+        [$curriculumController, 'showCreate']);
+    
+    $router->add('POST', 'admin/curriculum/create',
+        [$curriculumController, 'create']);
+    
+    $router->add('GET', 'admin/curriculum/edit',
+        [$curriculumController, 'showEdit']);
+    
+    $router->add('POST', 'admin/curriculum/update',
+        [$curriculumController, 'update']);
+    
+    $router->add('POST', 'admin/curriculum/delete',
+        [$curriculumController, 'delete']);
     
     $method = $_SERVER['REQUEST_METHOD'];
     $route = $_GET['route'] ?? 'dashboard';
