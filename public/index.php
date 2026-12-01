@@ -29,10 +29,10 @@ try {
     require_once __DIR__ . '/../app/controllers/StudyGroupController.php';
     require_once __DIR__ . '/../app/controllers/TeacherController.php';
     require_once __DIR__ . '/../app/controllers/TeacherCabinetController.php';
+    require_once __DIR__ . '/../app/controllers/TeacherGradeController.php';
     require_once __DIR__ . '/../app/controllers/StudentController.php';
     require_once __DIR__ . '/../app/controllers/SubjectController.php';
     require_once __DIR__ . '/../app/controllers/CurriculumController.php';
-    
     
     Session::start();
     
@@ -77,6 +77,12 @@ try {
         $auth,
         $teacherModel
         );
+    $teacherGradeController = new TeacherGradeController(
+        $auth,
+        $teacherModel,
+        $gradeModel,
+        $gradeService
+        );
     $studentController = new StudentController(
         $auth,
         $studentModel,
@@ -114,6 +120,23 @@ try {
         [$departmentController, 'delete']);
     $router->add('GET', 'teacher', [$teacherCabinetController, 'index']);
     $router->add('GET', 'teacher/workload', [$teacherCabinetController, 'workload']);
+    $router->add(
+        'GET',
+        'teacher/grades',
+        [$teacherGradeController, 'index']
+        );
+    
+    $router->add(
+        'GET',
+        'teacher/grades/edit',
+        [$teacherGradeController, 'showEdit']
+        );
+    
+    $router->add(
+        'POST',
+        'teacher/grades/save',
+        [$teacherGradeController, 'save']
+        );
     $router->add('GET', 'student', [$dashboardController, 'student']);
     $router->add('GET', 'admin/groups',
         [$groupController, 'index']);

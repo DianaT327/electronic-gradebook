@@ -596,3 +596,62 @@ a.btn {
     background: var(--primary);
     border-radius: 6px;
 }
+
+.grade-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.grade-details > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.grade-preview {
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 18px;
+}
+
+.grade-preview-value {
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--primary);
+    margin: 8px 0;
+}
+
+.preview-success {
+    color: #067647;
+}
+
+.preview-danger {
+    color: var(--danger);
+}
+
+.result-pending {
+    display: inline-block;
+    background: #f1f5f9;
+    color: var(--muted);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.result-note {
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 600px) {
+    .grade-details {
+        grid-template-columns: 1fr;
+    }
+}
