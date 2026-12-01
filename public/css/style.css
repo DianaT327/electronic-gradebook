@@ -1,7 +1,7 @@
 :root {
-    --primary: #42658e;
-    --primary-hover: #345374;
-    --background: #eef2f6;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --background: #f0f4fa;
     --surface: #ffffff;
     --text: #24364b;
     --muted: #64748b;
@@ -419,4 +419,63 @@ a.btn {
         grid-template-columns: 1fr;
         gap: 0;
     }
+}
+.form-section-title {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    font-size: 20px;
+}
+
+.checkbox-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 24px;
+}
+
+.checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    margin: 0;
+}
+
+.checkbox-item:hover {
+    background: var(--background);
+}
+
+.checkbox-item input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--primary);
+    flex-shrink: 0;
+}
+
+.status-active {
+    color: #067647;
+    background: #ecfdf3;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.status-blocked {
+    color: var(--danger);
+    background: #fef3f2;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }

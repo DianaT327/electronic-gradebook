@@ -14,6 +14,7 @@ try {
     require_once __DIR__ . '/../app/models/Statistics.php';
     require_once __DIR__ . '/../app/models/Department.php';
     require_once __DIR__ . '/../app/models/StudyGroup.php';
+    require_once __DIR__ . '/../app/models/Teacher.php';
     
     require_once __DIR__ . '/../app/controllers/HomeController.php';
     require_once __DIR__ . '/../app/controllers/AuthController.php';
@@ -21,6 +22,7 @@ try {
     require_once __DIR__ . '/../app/controllers/AdminController.php';
     require_once __DIR__ . '/../app/controllers/DepartmentController.php';
     require_once __DIR__ . '/../app/controllers/StudyGroupController.php';
+    require_once __DIR__ . '/../app/controllers/TeacherController.php';
     
     Session::start();
     
@@ -32,6 +34,7 @@ try {
     $statisticsModel = new Statistics($db);
     $departmentModel = new Department($db);
     $groupModel = new StudyGroup($db);
+    $teacherModel = new Teacher($db);
     
     $auth = new Auth($userModel);
     
@@ -49,6 +52,11 @@ try {
     $groupController = new StudyGroupController(
         $auth,
         $groupModel
+        );
+    $teacherController = new TeacherController(
+        $auth,
+        $teacherModel,
+        $departmentModel
         );
     
     $router->add('GET', 'home', [$homeController, 'index']);
@@ -88,6 +96,13 @@ try {
     $router->add('POST', 'admin/groups/delete',
         [$groupController, 'delete']);
     
+    $router->add('GET', 'admin/teachers', [$teacherController, 'index']);
+    $router->add('GET', 'admin/teachers/create', [$teacherController, 'showCreate']);
+    $router->add('POST', 'admin/teachers/create', [$teacherController, 'create']);
+    $router->add('GET', 'admin/teachers/edit', [$teacherController, 'showEdit']);
+    $router->add('POST', 'admin/teachers/update', [$teacherController, 'update']);
+    $router->add('POST', 'admin/teachers/delete', [$teacherController, 'delete']);
+    
     $method = $_SERVER['REQUEST_METHOD'];
     $route = $_GET['route'] ?? 'dashboard';
     
@@ -96,7 +111,7 @@ try {
         exit('Некорректный запрос');
     }
     
-    $router->dispatch($method, $route);
+    $router->dispatch($method, $route);    
     
 } catch (Throwable $e) {
     error_log($e->getMessage());
