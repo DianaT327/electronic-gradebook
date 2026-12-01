@@ -13,12 +13,14 @@ try {
     require_once __DIR__ . '/../app/models/User.php';
     require_once __DIR__ . '/../app/models/Statistics.php';
     require_once __DIR__ . '/../app/models/Department.php';
+    require_once __DIR__ . '/../app/models/StudyGroup.php';
     
     require_once __DIR__ . '/../app/controllers/HomeController.php';
     require_once __DIR__ . '/../app/controllers/AuthController.php';
     require_once __DIR__ . '/../app/controllers/DashboardController.php';
     require_once __DIR__ . '/../app/controllers/AdminController.php';
     require_once __DIR__ . '/../app/controllers/DepartmentController.php';
+    require_once __DIR__ . '/../app/controllers/StudyGroupController.php';
     
     Session::start();
     
@@ -29,6 +31,7 @@ try {
     $userModel = new User($db);
     $statisticsModel = new Statistics($db);
     $departmentModel = new Department($db);
+    $groupModel = new StudyGroup($db);
     
     $auth = new Auth($userModel);
     
@@ -42,6 +45,10 @@ try {
     $departmentController = new DepartmentController(
         $auth,
         $departmentModel
+        );
+    $groupController = new StudyGroupController(
+        $auth,
+        $groupModel
         );
     
     $router->add('GET', 'home', [$homeController, 'index']);
@@ -63,6 +70,23 @@ try {
         [$departmentController, 'delete']);
     $router->add('GET', 'teacher', [$dashboardController, 'teacher']);
     $router->add('GET', 'student', [$dashboardController, 'student']);
+    $router->add('GET', 'admin/groups',
+        [$groupController, 'index']);
+    
+    $router->add('GET', 'admin/groups/create',
+        [$groupController, 'showCreate']);
+    
+    $router->add('POST', 'admin/groups/create',
+        [$groupController, 'create']);
+    
+    $router->add('GET', 'admin/groups/edit',
+        [$groupController, 'showEdit']);
+    
+    $router->add('POST', 'admin/groups/update',
+        [$groupController, 'update']);
+    
+    $router->add('POST', 'admin/groups/delete',
+        [$groupController, 'delete']);
     
     $method = $_SERVER['REQUEST_METHOD'];
     $route = $_GET['route'] ?? 'dashboard';
