@@ -109,6 +109,7 @@ try {
     $router->add('POST', 'admin/departments/delete',
         [$departmentController, 'delete']);
     $router->add('GET', 'teacher', [$teacherCabinetController, 'index']);
+    $router->add('GET', 'teacher/workload', [$teacherCabinetController, 'workload']);
     $router->add('GET', 'student', [$dashboardController, 'student']);
     $router->add('GET', 'admin/groups',
         [$groupController, 'index']);

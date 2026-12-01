@@ -48,4 +48,28 @@ class TeacherCabinetController
 
         return $teacher;
     }
+    
+    public function workload(): void
+    {
+        $user = $this->auth->requireRole('TEACHER');
+        
+        $teacher = $this->getTeacher($user);
+        
+        $title = 'Учебная нагрузка';
+        $activePage = 'workload';
+        $csrfToken = Csrf::token();
+        
+        $workload = $this->teacherModel->getWorkload(
+            (int) $teacher['id']
+            );
+        
+        $controlTypes = [
+            'EXAM' => 'Экзамен',
+            'CREDIT' => 'Зачёт',
+            'DIFF_CREDIT' => 'Дифференцированный зачёт',
+            'COURSEWORK' => 'Курсовая работа'
+        ];
+        
+        require __DIR__ . '/../views/teacher/workload.php';
+    }
 }
