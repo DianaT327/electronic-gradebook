@@ -19,6 +19,7 @@ try {
     require_once __DIR__ . '/../app/models/Subject.php';
     require_once __DIR__ . '/../app/models/Curriculum.php';
     require_once __DIR__ . '/../app/models/Grade.php';
+    require_once __DIR__ . '/../app/services/GradeService.php';
     
     require_once __DIR__ . '/../app/controllers/HomeController.php';
     require_once __DIR__ . '/../app/controllers/AuthController.php';
@@ -48,6 +49,7 @@ try {
     $subjectModel = new Subject($db);
     $curriculumModel = new Curriculum($db);
     $gradeModel = new Grade($db);
+    $gradeService = new GradeService();
     
     $auth = new Auth($userModel);
     
