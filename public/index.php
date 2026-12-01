@@ -161,6 +161,9 @@ try {
     $router->add('POST', 'admin/curriculum/delete',
         [$curriculumController, 'delete']);
     
+    $router->add('GET', 'admin/statistics',
+        [$adminController, 'statistics']);
+    
     $method = $_SERVER['REQUEST_METHOD'];
     $route = $_GET['route'] ?? 'dashboard';
     

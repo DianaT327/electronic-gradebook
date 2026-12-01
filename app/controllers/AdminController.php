@@ -23,4 +23,20 @@ class AdminController
         
         require __DIR__ . '/../views/admin/dashboard.php';
     }
+    
+    public function statistics(): void
+    {
+        $user = $this->auth->requireRole('ADMIN');
+        
+        $title = 'Статистика успеваемости';
+        $activePage = 'statistics';
+        $csrfToken = Csrf::token();
+        
+        $performance = $this->statistics->getPerformance();
+        $groupStatistics = $this->statistics->getGroupStatistics();
+        $gradeDistribution = $this->statistics->getGradeDistribution();
+        $studentsWithDebts = $this->statistics->getStudentsWithDebts();
+        
+        require __DIR__ . '/../views/admin/statistics.php';
+    }
 }
