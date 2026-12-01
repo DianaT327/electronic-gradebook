@@ -26,9 +26,11 @@ try {
     require_once __DIR__ . '/../app/controllers/DepartmentController.php';
     require_once __DIR__ . '/../app/controllers/StudyGroupController.php';
     require_once __DIR__ . '/../app/controllers/TeacherController.php';
+    require_once __DIR__ . '/../app/controllers/TeacherCabinetController.php';
     require_once __DIR__ . '/../app/controllers/StudentController.php';
     require_once __DIR__ . '/../app/controllers/SubjectController.php';
     require_once __DIR__ . '/../app/controllers/CurriculumController.php';
+    
     
     Session::start();
     
@@ -67,6 +69,10 @@ try {
         $teacherModel,
         $departmentModel
         );
+    $teacherCabinetController = new TeacherCabinetController(
+        $auth,
+        $teacherModel
+        );
     $studentController = new StudentController(
         $auth,
         $studentModel,
@@ -102,7 +108,7 @@ try {
     
     $router->add('POST', 'admin/departments/delete',
         [$departmentController, 'delete']);
-    $router->add('GET', 'teacher', [$dashboardController, 'teacher']);
+    $router->add('GET', 'teacher', [$teacherCabinetController, 'index']);
     $router->add('GET', 'student', [$dashboardController, 'student']);
     $router->add('GET', 'admin/groups',
         [$groupController, 'index']);

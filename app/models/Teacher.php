@@ -310,4 +310,136 @@ class Teacher
                 $stmt->fetchAll(PDO::FETCH_COLUMN)
                 );
     }
+    
+    public function findByUserId(int $userId): ?array
+    {
+        $sql = "SELECT
+                t.id,
+                t.user_id,
+                t.last_name,
+                t.first_name,
+                t.middle_name,
+                u.login,
+                u.is_active,
+            
+                GROUP_CONCAT(
+                    d.name
+                    ORDER BY d.name
+                    SEPARATOR ', '
+                ) AS departments
+            
+            FROM teachers t
+            
+            JOIN users u
+                ON u.id = t.user_id
+            
+            LEFT JOIN teacher_departments td
+                ON td.teacher_id = t.id
+            
+            LEFT JOIN departments d
+                ON d.id = td.department_id
+            
+            WHERE t.user_id = :user_id
+            
+            GROUP BY
+                t.id,
+                t.user_id,
+                t.last_name,
+                t.first_name,
+                t.middle_name,
+                u.login,
+                u.is_active";
+        
+        $stmt = $this->db->prepare($sql);
+        
+        $stmt->execute([
+            'user_id' => $userId
+        ]);
+        
+        return $stmt->fetch() ?: null;
+    }
+    
+    
+    public function getWorkload(int $teacherId): array
+    {
+        $sql = 'SELECT
+                c.id,
+                c.group_id,
+                c.subject_id,
+                c.semester,
+                c.control_type,
+                c.hours,
+            
+                g.name AS group_name,
+                s.name AS subject_name,
+                d.name AS department_name,
+            
+                (
+                    SELECT COUNT(*)
+                    FROM students st
+                    WHERE st.group_id = c.group_id
+                ) AS students_count,
+            
+                (
+                    SELECT COUNT(*)
+                    FROM grades gr
+                    WHERE gr.curriculum_id = c.id
+                        AND (
+                            gr.grade IS NOT NULL
+                            OR gr.credit_result IS NOT NULL
+                        )
+                ) AS completed_count
+            
+            FROM curriculum c
+            
+            JOIN study_groups g
+                ON g.id = c.group_id
+            
+            JOIN subjects s
+                ON s.id = c.subject_id
+            
+            JOIN departments d
+                ON d.id = s.department_id
+            
+            WHERE c.teacher_id = :teacher_id
+            
+            ORDER BY
+                g.name,
+                c.semester,
+                s.name,
+                c.control_type';
+        
+        $stmt = $this->db->prepare($sql);
+        
+        $stmt->execute([
+            'teacher_id' => $teacherId
+        ]);
+        
+        return $stmt->fetchAll();
+    }
+    
+    
+    public function getDashboardStatistics(int $teacherId): array
+    {
+        $sql = 'SELECT
+                COUNT(DISTINCT c.group_id) AS groups_count,
+                COUNT(DISTINCT c.subject_id) AS subjects_count,
+                COUNT(DISTINCT s.id) AS students_count,
+                COUNT(DISTINCT c.id) AS workload_count
+            
+            FROM curriculum c
+            
+            LEFT JOIN students s
+                ON s.group_id = c.group_id
+            
+            WHERE c.teacher_id = :teacher_id';
+        
+        $stmt = $this->db->prepare($sql);
+        
+        $stmt->execute([
+            'teacher_id' => $teacherId
+        ]);
+        
+        return $stmt->fetch();
+    }
 }
