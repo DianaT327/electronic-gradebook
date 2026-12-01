@@ -15,6 +15,7 @@ try {
     require_once __DIR__ . '/../app/models/Department.php';
     require_once __DIR__ . '/../app/models/StudyGroup.php';
     require_once __DIR__ . '/../app/models/Teacher.php';
+    require_once __DIR__ . '/../app/models/Student.php';
     
     require_once __DIR__ . '/../app/controllers/HomeController.php';
     require_once __DIR__ . '/../app/controllers/AuthController.php';
@@ -23,6 +24,7 @@ try {
     require_once __DIR__ . '/../app/controllers/DepartmentController.php';
     require_once __DIR__ . '/../app/controllers/StudyGroupController.php';
     require_once __DIR__ . '/../app/controllers/TeacherController.php';
+    require_once __DIR__ . '/../app/controllers/StudentController.php';
     
     Session::start();
     
@@ -35,6 +37,7 @@ try {
     $departmentModel = new Department($db);
     $groupModel = new StudyGroup($db);
     $teacherModel = new Teacher($db);
+    $studentModel = new Student($db);
     
     $auth = new Auth($userModel);
     
@@ -57,6 +60,11 @@ try {
         $auth,
         $teacherModel,
         $departmentModel
+        );
+    $studentController = new StudentController(
+        $auth,
+        $studentModel,
+        $groupModel
         );
     
     $router->add('GET', 'home', [$homeController, 'index']);
@@ -102,6 +110,13 @@ try {
     $router->add('GET', 'admin/teachers/edit', [$teacherController, 'showEdit']);
     $router->add('POST', 'admin/teachers/update', [$teacherController, 'update']);
     $router->add('POST', 'admin/teachers/delete', [$teacherController, 'delete']);
+    
+    $router->add('GET', 'admin/students', [$studentController, 'index']);
+    $router->add('GET', 'admin/students/create', [$studentController, 'showCreate']);
+    $router->add('POST', 'admin/students/create', [$studentController, 'create']);
+    $router->add('GET', 'admin/students/edit', [$studentController, 'showEdit']);
+    $router->add('POST', 'admin/students/update', [$studentController, 'update']);
+    $router->add('POST', 'admin/students/delete', [$studentController, 'delete']);
     
     $method = $_SERVER['REQUEST_METHOD'];
     $route = $_GET['route'] ?? 'dashboard';
