@@ -21,7 +21,6 @@ try {
     require_once __DIR__ . '/../app/models/Grade.php';
     require_once __DIR__ . '/../app/services/GradeService.php';
     
-    require_once __DIR__ . '/../app/controllers/HomeController.php';
     require_once __DIR__ . '/../app/controllers/AuthController.php';
     require_once __DIR__ . '/../app/controllers/DashboardController.php';
     require_once __DIR__ . '/../app/controllers/AdminController.php';
@@ -54,7 +53,6 @@ try {
     
     $auth = new Auth($userModel);
     
-    $homeController = new HomeController();
     $authController = new AuthController($userModel);
     $dashboardController = new DashboardController($auth);
     $adminController = new AdminController(
@@ -106,7 +104,6 @@ try {
         $studentModel
         );
     
-    $router->add('GET', 'home', [$homeController, 'index']);
     $router->add('GET', 'login', [$authController, 'showLogin']);
     $router->add('POST', 'login', [$authController, 'login']);
     $router->add('POST', 'logout', [$authController, 'logout']);
