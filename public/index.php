@@ -156,6 +156,11 @@ try {
         'student/gradebook',
         [$studentCabinetController, 'gradebook']
         );
+    $router->add(
+        'GET',
+        'student/debts',
+        [$studentCabinetController, 'debts']
+        );
     $router->add('GET', 'admin/groups',
         [$groupController, 'index']);
     

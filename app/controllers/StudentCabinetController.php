@@ -82,6 +82,29 @@ class StudentCabinetController
         require __DIR__ . '/../views/student/gradebook.php';
     }
 
+    public function debts(): void
+    {
+        $user = $this->auth->requireRole('STUDENT');
+        $student = $this->getStudent($user);
+        
+        $title = 'Академические задолженности';
+        $activePage = 'debts';
+        $csrfToken = Csrf::token();
+        
+        $debts = $this->student->getDebts(
+            (int) $student['id']
+            );
+        
+        $controlTypes = [
+            'EXAM' => 'Экзамен',
+            'CREDIT' => 'Зачёт',
+            'DIFF_CREDIT' => 'Дифференцированный зачёт',
+            'COURSEWORK' => 'Курсовая работа'
+        ];
+        
+        require __DIR__ . '/../views/student/debts.php';
+    }
+    
     private function getStudent(array $user): array
     {
         $student = $this->student->findByUserId(
