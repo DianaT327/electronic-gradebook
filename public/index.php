@@ -33,6 +33,7 @@ try {
     require_once __DIR__ . '/../app/controllers/StudentController.php';
     require_once __DIR__ . '/../app/controllers/SubjectController.php';
     require_once __DIR__ . '/../app/controllers/CurriculumController.php';
+    require_once __DIR__ . '/../app/controllers/StudentCabinetController.php';
     
     Session::start();
     
@@ -100,6 +101,10 @@ try {
         $subjectModel,
         $teacherModel
         );
+    $studentCabinetController = new StudentCabinetController(
+        $auth,
+        $studentModel
+        );
     
     $router->add('GET', 'home', [$homeController, 'index']);
     $router->add('GET', 'login', [$authController, 'showLogin']);
@@ -145,7 +150,7 @@ try {
         [$teacherGradeController, 'save']
         );
     
-    $router->add('GET', 'student', [$dashboardController, 'student']);
+    $router->add('GET', 'student', [$studentCabinetController, 'index']);
     $router->add('GET', 'admin/groups',
         [$groupController, 'index']);
     
