@@ -105,6 +105,18 @@ class StudentCabinetController
         require __DIR__ . '/../views/student/debts.php';
     }
     
+    public function profile(): void
+    {
+        $user = $this->auth->requireRole('STUDENT');
+        $student = $this->getStudent($user);
+        
+        $title = 'Профиль студента';
+        $activePage = 'profile';
+        $csrfToken = Csrf::token();
+        
+        require __DIR__ . '/../views/student/profile.php';
+    }
+    
     private function getStudent(array $user): array
     {
         $student = $this->student->findByUserId(
