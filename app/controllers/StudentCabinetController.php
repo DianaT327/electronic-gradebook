@@ -26,6 +26,61 @@ class StudentCabinetController
 
         require __DIR__ . '/../views/student/dashboard.php';
     }
+    
+    public function gradebook(): void
+    {
+        $user = $this->auth->requireRole('STUDENT');
+        $student = $this->getStudent($user);
+        
+        $title = 'Электронная зачётная книжка';
+        $activePage = 'gradebook';
+        $csrfToken = Csrf::token();
+        
+        $semesters = array_map(
+            'intval',
+            $this->student->getSemesters((int) $student['id'])
+            );
+        
+        $selectedSemester = null;
+        $results = [];
+        
+        if (!empty($semesters)) {
+            
+            $selectedSemester = max($semesters);
+            
+            if (isset($_GET['semester'])) {
+                
+                $semester = filter_var(
+                    $_GET['semester'],
+                    FILTER_VALIDATE_INT
+                    );
+                
+                if (
+                    $semester === false ||
+                    !in_array($semester, $semesters, true)
+                    ) {
+                        http_response_code(400);
+                        exit('Некорректный номер семестра.');
+                    }
+                    
+                    $selectedSemester = $semester;
+            }
+            
+            $results = $this->student->getGradebook(
+                (int) $student['id'],
+                $selectedSemester
+                );
+        }
+        
+        $controlTypes = [
+            'EXAM' => 'Экзамен',
+            'CREDIT' => 'Зачёт',
+            'DIFF_CREDIT' => 'Дифференцированный зачёт',
+            'COURSEWORK' => 'Курсовая работа'
+        ];
+        
+        require __DIR__ . '/../views/student/gradebook.php';
+    }
 
     private function getStudent(array $user): array
     {
