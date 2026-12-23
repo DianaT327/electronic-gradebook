@@ -387,6 +387,7 @@ class Teacher
                         AND (
                             gr.grade IS NOT NULL
                             OR gr.credit_result IS NOT NULL
+                            OR gr.unexcused_absence_date IS NOT NULL
                         )
                 ) AS completed_count
             

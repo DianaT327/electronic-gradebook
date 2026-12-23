@@ -180,7 +180,7 @@ class TeacherGradeController
             
             if (!in_array(
                 $mode,
-                ['semester', 'normal', 'automatic', 'direct'],
+                ['semester', 'normal', 'automatic', 'direct', 'absent'],
                 true
                 )) {
                     throw new InvalidArgumentException(
@@ -188,11 +188,18 @@ class TeacherGradeController
                         );
                 }
                 
-                if ($mode === 'semester') {
+                if ($mode === 'absent') {
+                    $data = $this->gradeService->prepareAbsenceResult(
+                        $controlType,
+                        $semesterPoints
+                        );
+                    
+                } elseif ($mode === 'semester') {
                     
                     if (
                         $student['grade'] !== null ||
-                        $student['credit_result'] !== null
+                        $student['credit_result'] !== null ||
+                        $student['unexcused_absence_date'] !== null
                         ) {
                             throw new InvalidArgumentException(
                                 'Аттестация уже завершена. Отредактируйте итоговый результат.'

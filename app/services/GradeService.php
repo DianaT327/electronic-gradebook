@@ -195,6 +195,41 @@ class GradeService
             ];
     }
     
+    public function prepareAbsenceResult(
+        string $controlType,
+        mixed $semesterPoints
+        ): array {
+            if (!in_array(
+                $controlType,
+                ['EXAM', 'CREDIT', 'DIFF_CREDIT', 'COURSEWORK'],
+                true
+                )) {
+                    throw new InvalidArgumentException(
+                        'Некорректная форма контроля.'
+                        );
+                }
+                
+                $points = null;
+                
+                if (
+                    in_array($controlType, ['EXAM', 'CREDIT'], true)
+                    && $semesterPoints !== null
+                    && $semesterPoints !== ''
+                    ) {
+                        $points = $this->validateSemesterPoints($semesterPoints);
+                    }
+                    
+                    return [
+                        'semester_points' => $points,
+                        'assessment_points' => null,
+                        'grade' => null,
+                        'credit_result' => null,
+                        'is_automatic' => false,
+                        'assessment_date' => null,
+                        'unexcused_absence_date' => date('Y-m-d')
+                    ];
+    }
+    
     public function prepareDirectResult(
         string $controlType,
         mixed $grade

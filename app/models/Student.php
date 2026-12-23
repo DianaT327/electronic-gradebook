@@ -279,6 +279,7 @@ class Student
             COUNT(CASE
                 WHEN gr.grade IS NOT NULL
                   OR gr.credit_result IS NOT NULL
+                  OR gr.unexcused_absence_date IS NOT NULL
                 THEN 1
             END) AS completed_count,
             
@@ -291,6 +292,7 @@ class Student
             COUNT(CASE
                 WHEN gr.grade = 2
                   OR gr.credit_result = 0
+                  OR gr.unexcused_absence_date IS NOT NULL
                 THEN 1
             END) AS debts_count
             
@@ -345,7 +347,8 @@ class Student
             gr.grade,
             gr.credit_result,
             gr.is_automatic,
-            gr.assessment_date
+            gr.assessment_date,
+            gr.unexcused_absence_date
                 
         FROM students s
                 
@@ -399,7 +402,8 @@ class Student
             gr.assessment_points,
             gr.grade,
             gr.credit_result,
-            gr.assessment_date
+            gr.assessment_date,
+            gr.unexcused_absence_date
             
         FROM grades gr
             
@@ -419,6 +423,7 @@ class Student
           AND (
               gr.grade = 2
               OR gr.credit_result = 0
+              OR gr.unexcused_absence_date IS NOT NULL
           )
             
         ORDER BY c.semester, sub.name, c.control_type

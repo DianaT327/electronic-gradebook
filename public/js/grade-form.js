@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const assessment = document.getElementById('assessment_points');
     const assessmentGroup = document.getElementById('assessment-group');
     const grade = document.getElementById('grade');
+	const gradeGroup = document.getElementById('grade-group');
 
     const result = document.getElementById('preview-result');
     const description = document.getElementById('preview-description');
@@ -48,6 +49,34 @@ document.addEventListener('DOMContentLoaded', function () {
     function updateForm() {
 
         const currentMode = mode.value;
+		
+		if (semester) {
+		    semester.required = currentMode !== 'absent';
+		}
+
+		if (assessment && assessmentGroup) {
+		    const needsAssessment = currentMode === 'normal';
+
+		    assessmentGroup.hidden = !needsAssessment;
+		    assessment.disabled = !needsAssessment;
+		    assessment.required = needsAssessment;
+		}
+
+		if (grade && gradeGroup) {
+		    gradeGroup.hidden = currentMode === 'absent';
+		    grade.disabled = currentMode === 'absent';
+		    grade.required = currentMode !== 'absent';
+		}
+
+		if (currentMode === 'absent') {
+		    showResult(
+		        'Неявка',
+		        'Академическая задолженность',
+		        'preview-danger'
+		    );
+
+		    return;
+		}
 
         if (currentMode === 'direct') {
 
@@ -70,12 +99,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
             return;
         }
-
-        const needsAssessment = currentMode === 'normal';
-
-        assessmentGroup.hidden = !needsAssessment;
-        assessment.disabled = !needsAssessment;
-        assessment.required = needsAssessment;
 
         if (!isValid(semester.value, 0, 70)) {
             showResult('—', 'Введите от 0 до 70 семестровых баллов.');

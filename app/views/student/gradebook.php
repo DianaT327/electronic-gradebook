@@ -113,7 +113,11 @@
                         $resultText = 'Не выставлен';
                         $resultClass = 'result-pending';
 
-                        if ($result['grade'] !== null) {
+                        if ($result['unexcused_absence_date'] !== null) {
+                            $resultText = 'Неявка';
+                            $resultClass = 'status-blocked';
+                            
+                        } elseif ($result['grade'] !== null) {
 
                             $resultText = (string) $result['grade'];
 
@@ -198,11 +202,13 @@
                             </td>
 
                             <td>
-                                <?= $result['assessment_date'] !== null
-                                    ? date(
-                                        'd.m.Y',
-                                        strtotime($result['assessment_date'])
-                                    )
+                                <?php
+                                $resultDate = $result['assessment_date']
+                                    ?? $result['unexcused_absence_date'];
+                                ?>
+                                
+                                <?= $resultDate !== null
+                                    ? date('d.m.Y', strtotime($resultDate))
                                     : '—' ?>
                             </td>
 

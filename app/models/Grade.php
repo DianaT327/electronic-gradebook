@@ -71,7 +71,8 @@ class Grade
             gr.grade,
             gr.credit_result,
             gr.is_automatic,
-            gr.assessment_date
+            gr.assessment_date,
+            gr.unexcused_absence_date
                 
         FROM curriculum c
                 
@@ -120,7 +121,8 @@ class Grade
             gr.grade,
             gr.credit_result,
             gr.is_automatic,
-            gr.assessment_date
+            gr.assessment_date,
+            gr.unexcused_absence_date
                 
         FROM curriculum c
                 
@@ -222,39 +224,41 @@ class Grade
                             return false;
                         }
                 
-                $sql = "
-            INSERT INTO grades (
-                student_id,
-                curriculum_id,
-                semester_points,
-                assessment_points,
-                grade,
-                credit_result,
-                is_automatic,
-                assessment_date
-            )
-            VALUES (
-                :student_id,
-                :curriculum_id,
-                :semester_points,
-                :assessment_points,
-                :grade,
-                :credit_result,
-                :is_automatic,
-                :assessment_date
-            )
-                    
-            ON DUPLICATE KEY UPDATE
-                semester_points = VALUES(semester_points),
-                assessment_points = VALUES(assessment_points),
-                grade = VALUES(grade),
-                credit_result = VALUES(credit_result),
-                is_automatic = VALUES(is_automatic),
-                assessment_date = VALUES(assessment_date)
-        ";
+                        $sql = "
+                    INSERT INTO grades (
+                        student_id,
+                        curriculum_id,
+                        semester_points,
+                        assessment_points,
+                        grade,
+                        credit_result,
+                        is_automatic,
+                        assessment_date,
+                        unexcused_absence_date
+                    )
+                    VALUES (
+                        :student_id,
+                        :curriculum_id,
+                        :semester_points,
+                        :assessment_points,
+                        :grade,
+                        :credit_result,
+                        :is_automatic,
+                        :assessment_date,
+                        :unexcused_absence_date
+                    )
+                    ON DUPLICATE KEY UPDATE
+                        semester_points = VALUES(semester_points),
+                        assessment_points = VALUES(assessment_points),
+                        grade = VALUES(grade),
+                        credit_result = VALUES(credit_result),
+                        is_automatic = VALUES(is_automatic),
+                        assessment_date = VALUES(assessment_date),
+                        unexcused_absence_date = VALUES(unexcused_absence_date)
+                ";
                 
                 $stmt = $this->db->prepare($sql);
-                
+                        
                 $stmt->execute([
                     'student_id' => $studentId,
                     'curriculum_id' => $curriculumId,
@@ -263,7 +267,8 @@ class Grade
                     'grade' => $data['grade'],
                     'credit_result' => $data['credit_result'],
                     'is_automatic' => (int) $data['is_automatic'],
-                    'assessment_date' => $data['assessment_date']
+                    'assessment_date' => $data['assessment_date'],
+                    'unexcused_absence_date' => $data['unexcused_absence_date'] ?? null
                 ]);
                 
                 $this->db->commit();

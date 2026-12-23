@@ -115,17 +115,23 @@
                             $student['middle_name']
                         ]));
 
+                        $absent = $student['unexcused_absence_date'] !== null;
+                        
                         $completed =
                             $student['grade'] !== null ||
-                            $student['credit_result'] !== null;
-
+                            $student['credit_result'] !== null ||
+                            $absent;
+                        
                         $debt =
-                            ($student['grade'] !== null &&
-                             (int) $student['grade'] === 2) ||
-                            ($student['credit_result'] !== null &&
-                             (int) $student['credit_result'] === 0);
-
-                        if ($student['grade'] !== null) {
+                        ($student['grade'] !== null &&
+                         (int) $student['grade'] === 2) ||
+                        ($student['credit_result'] !== null &&
+                         (int) $student['credit_result'] === 0) ||
+                         $absent;
+                                
+                        if ($absent) {
+                            $result = 'Неявка';
+                        } elseif ($student['grade'] !== null) {
                             $result = (string) $student['grade'];
                         } elseif ($student['credit_result'] !== null) {
                             $result = (int) $student['credit_result'] === 1
@@ -182,7 +188,9 @@
 
                             <td>
                                 <?= htmlspecialchars(
-                                    $student['assessment_date'] ?? '—'
+                                    $student['assessment_date']
+                                    ?? $student['unexcused_absence_date']
+                                    ?? '—'
                                 ) ?>
                             </td>
 

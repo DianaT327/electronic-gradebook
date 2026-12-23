@@ -5,7 +5,7 @@
 </h1>
 
 <p class="page-description">
-    Просмотр неудовлетворительных результатов аттестации.
+    Просмотр академических задолженностей.
 </p>
 
 <div class="stats-grid">
@@ -37,8 +37,7 @@
     <?php else: ?>
 
         <p class="alert-error">
-            У вас имеются неудовлетворительные результаты
-            аттестации.
+            У вас имеются академические задолженности.
         </p>
 
         <div class="table-wrapper">
@@ -53,7 +52,7 @@
                         <th>Форма контроля</th>
                         <th>Сумма баллов</th>
                         <th>Результат</th>
-                        <th>Дата аттестации</th>
+                        <th>Дата фиксации</th>
                     </tr>
                 </thead>
 
@@ -69,9 +68,13 @@
                         $debt['teacher_middle_name']
                     ]));
 
-                    $resultText = $debt['grade'] !== null
-                        ? (string) $debt['grade']
-                        : 'Не зачтено';
+                    if ($debt['unexcused_absence_date'] !== null) {
+                        $resultText = 'Неявка';
+                    } elseif ($debt['grade'] !== null) {
+                        $resultText = (string) $debt['grade'];
+                    } else {
+                        $resultText = 'Не зачтено';
+                    }
 
                     $totalPoints = $debt['semester_points'] !== null
                         ? (int) $debt['semester_points']
@@ -117,11 +120,13 @@
                         </td>
 
                         <td>
-                            <?= $debt['assessment_date'] !== null
-                                ? date(
-                                    'd.m.Y',
-                                    strtotime($debt['assessment_date'])
-                                )
+                            <?php
+                            $resultDate = $debt['assessment_date']
+                                ?? $debt['unexcused_absence_date'];
+                            ?>
+                            
+                            <?= $resultDate !== null
+                                ? date('d.m.Y', strtotime($resultDate))
                                 : '—' ?>
                         </td>
 

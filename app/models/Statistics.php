@@ -37,20 +37,25 @@ class Statistics
                         CASE
                             WHEN grade IS NOT NULL
                                 OR credit_result IS NOT NULL
+                                OR unexcused_absence_date IS NOT NULL
                             THEN 1
                         END
                     ) AS completed_count,
             
                     COUNT(
                         CASE
-                            WHEN grade = 2 OR credit_result = 0
+                            WHEN grade = 2
+                                OR credit_result = 0
+                                OR unexcused_absence_date IS NOT NULL
                             THEN 1
                         END
                     ) AS debts_count,
             
                     COUNT(
                         DISTINCT CASE
-                            WHEN grade = 2 OR credit_result = 0
+                            WHEN grade = 2
+                                OR credit_result = 0
+                                OR unexcused_absence_date IS NOT NULL
                             THEN student_id
                         END
                     ) AS students_with_debts
@@ -72,6 +77,7 @@ class Statistics
                         CASE
                             WHEN gr.grade = 2
                                 OR gr.credit_result = 0
+                                OR gr.unexcused_absence_date IS NOT NULL
                             THEN 1
                         END
                     ) AS debts_count
@@ -139,7 +145,8 @@ class Statistics
             
                 WHERE gr.grade = 2
                     OR gr.credit_result = 0
-            
+                    OR gr.unexcused_absence_date IS NOT NULL
+                            
                 GROUP BY
                     s.id,
                     s.last_name,

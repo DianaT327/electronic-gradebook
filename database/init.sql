@@ -158,6 +158,7 @@ CREATE TABLE IF NOT EXISTS grades (
     is_automatic BOOLEAN NOT NULL DEFAULT FALSE,
 
     assessment_date DATE DEFAULT NULL,
+    unexcused_absence_date DATE DEFAULT NULL,
 
     created_at DATETIME NOT NULL
         DEFAULT CURRENT_TIMESTAMP,
@@ -181,6 +182,17 @@ CREATE TABLE IF NOT EXISTS grades (
     CHECK (grade BETWEEN 2 AND 5),
     CHECK (credit_result IN (0, 1)),
     CHECK (is_automatic IN (0, 1)),
+    CONSTRAINT chk_grades_unexcused_absence
+	CHECK (
+	    unexcused_absence_date IS NULL
+	    OR (
+	        grade IS NULL
+	        AND credit_result IS NULL
+	        AND assessment_points IS NULL
+	        AND is_automatic = FALSE
+	        AND assessment_date IS NULL
+	    )
+	),
 
     CHECK (
         grade IS NULL OR credit_result IS NULL

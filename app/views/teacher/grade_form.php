@@ -15,11 +15,16 @@ $fullName = implode(' ', array_filter([
     $student['middle_name']
 ]));
 
-$completed =
-    $student['grade'] !== null ||
-    $student['credit_result'] !== null;
+$absent = $student['unexcused_absence_date'] !== null;
 
-if (!$usesPoints) {
+$completed =
+$student['grade'] !== null ||
+$student['credit_result'] !== null ||
+$absent;
+
+if ($absent) {
+    $defaultMode = 'absent';
+} elseif (!$usesPoints) {
     $defaultMode = 'direct';
 } elseif ((int) $student['is_automatic'] === 1) {
     $defaultMode = 'automatic';
@@ -30,12 +35,16 @@ if (!$usesPoints) {
 }
 
 $modes = $usesPoints
-    ? [
-        'semester' => 'Только семестровые баллы',
-        'normal' => 'Обычная аттестация',
-        'automatic' => 'Автоматическая аттестация'
-    ]
-    : ['direct' => 'Прямое выставление оценки'];
+? [
+    'semester' => 'Только семестровые баллы',
+    'normal' => 'Обычная аттестация',
+    'automatic' => 'Автоматическая аттестация',
+    'absent' => 'Неявка без уважительной причины'
+]
+: [
+    'direct' => 'Прямое выставление оценки',
+    'absent' => 'Неявка без уважительной причины'
+];
 
 if ($completed) {
     unset($modes['semester']);
@@ -123,30 +132,26 @@ $grade = $old['grade'] ?? $student['grade'] ?? '';
         <input type="hidden" name="curriculum_signature"
            	   value="<?= htmlspecialchars($curriculumSignature, ENT_QUOTES, 'UTF-8') ?>">
 	
+        <div class="form-group">
+            <label for="mode">Способ аттестации</label>
+        
+            <select name="mode" id="mode">
+                <?php foreach ($modes as $value => $label): ?>
+                    <option value="<?= htmlspecialchars($value) ?>"
+                        <?= $mode === $value ? 'selected' : '' ?>>
+                        <?= htmlspecialchars($label) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        
         <?php if ($usesPoints): ?>
-
-            <div class="form-group">
-                <label for="mode">Способ аттестации</label>
-
-                <select name="mode" id="mode">
-
-                    <?php foreach ($modes as $value => $label): ?>
-                        <option value="<?= htmlspecialchars($value) ?>"
-                            <?= $mode === $value ? 'selected' : '' ?>>
-
-                            <?= htmlspecialchars($label) ?>
-
-                        </option>
-                    <?php endforeach; ?>
-
-                </select>
-            </div>
-
+        
             <div class="form-group">
                 <label for="semester_points">
                     Баллы за семестр (0–70)
                 </label>
-
+        
                 <input type="number"
                        name="semester_points"
                        id="semester_points"
@@ -154,17 +159,17 @@ $grade = $old['grade'] ?? $student['grade'] ?? '';
                        value="<?= htmlspecialchars(
                            (string) $semesterPoints
                        ) ?>"
-                       required>
+                       <?= $mode !== 'absent' ? 'required' : '' ?>>
             </div>
-
+        
             <div class="form-group"
                  id="assessment-group"
                  <?= $mode !== 'normal' ? 'hidden' : '' ?>>
-
+        
                 <label for="assessment_points">
                     Баллы за аттестацию (0–30)
                 </label>
-
+        
                 <input type="number"
                        name="assessment_points"
                        id="assessment_points"
@@ -175,32 +180,32 @@ $grade = $old['grade'] ?? $student['grade'] ?? '';
                        <?= $mode === 'normal'
                            ? 'required' : 'disabled' ?>>
             </div>
-
+        
         <?php else: ?>
-
-            <input type="hidden" name="mode"
-                   id="mode" value="direct">
-
-            <div class="form-group">
+        
+            <div class="form-group"
+                 id="grade-group"
+                 <?= $mode === 'absent' ? 'hidden' : '' ?>>
+        
                 <label for="grade">Итоговая оценка</label>
-
-                <select name="grade" id="grade" required>
+        
+                <select name="grade" id="grade"
+                    <?= $mode === 'absent'
+                        ? 'disabled' : 'required' ?>>
+        
                     <option value="">Выберите оценку</option>
-
+        
                     <?php foreach ([2, 3, 4, 5] as $value): ?>
-
                         <option value="<?= $value ?>"
                             <?= (string) $grade === (string) $value
                                 ? 'selected' : '' ?>>
-
                             <?= $value ?>
-
                         </option>
-
                     <?php endforeach; ?>
+        
                 </select>
             </div>
-
+        
         <?php endif; ?>
 
         <div class="grade-preview" aria-live="polite">
@@ -214,8 +219,7 @@ $grade = $old['grade'] ?? $student['grade'] ?? '';
         </div>
 
         <p class="muted result-note">
-            При сохранении итогового результата дата аттестации
-            устанавливается автоматически.
+            Дата аттестации или неявки устанавливается автоматически при сохранении результата.
         </p>
 
         <div class="form-actions">
