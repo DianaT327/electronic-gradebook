@@ -157,65 +157,47 @@ class CurriculumController
     {
         $this->auth->requireRole('ADMIN');
         Csrf::verify($_POST['csrf_token'] ?? null);
-
+        
         $id = $this->validateId($_POST['id'] ?? null);
-
+        
         if ($id === null) {
             $this->redirect();
         }
-
-        $entry = $this->curriculumModel->findById($id);
-
-        if ($entry === null) {
-            Session::set('error', 'Запись учебного плана не найдена.');
-            $this->redirect();
-        }
-
+        
         $editRoute = 'admin/curriculum/edit&id=' . $id;
-
+        
         $data = $this->validateData($_POST);
-
+        
         if ($data === null) {
             $this->redirect($editRoute);
         }
-
-        if ($this->curriculumModel->hasGrades($id)) {
-            if (
-                (int) $entry['group_id'] !== $data['group_id']
-                || (int) $entry['subject_id'] !== $data['subject_id']
-                || (int) $entry['semester'] !== $data['semester']
-                || $entry['control_type'] !== $data['control_type']
-            ) {
-                Session::set(
-                    'error',
-                    'Нельзя изменить группу, дисциплину, семестр или форму контроля при наличии записей успеваемости.'
-                );
-
-                $this->redirect($editRoute);
-            }
-        }
-
+        
         try {
             $this->curriculumModel->update($id, $data);
-
+            
             Session::set(
                 'success',
                 'Запись учебного плана успешно изменена.'
-            );
-
+                );
+            
+        } catch (DomainException $e) {
+            Session::set('error', $e->getMessage());
+            
+            $this->redirect($editRoute);
+            
         } catch (PDOException $e) {
             if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
                 Session::set(
                     'error',
                     'Такая запись учебного плана уже существует.'
-                );
-
+                    );
+                
                 $this->redirect($editRoute);
             }
-
+            
             throw $e;
         }
-
+        
         $this->redirect();
     }
 

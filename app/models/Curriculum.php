@@ -98,7 +98,49 @@ class Curriculum
 
     public function update(int $id, array $data): void
     {
-        $sql = 'UPDATE curriculum
+        $this->db->beginTransaction();
+        
+        try {
+            $stmt = $this->db->prepare(
+                'SELECT group_id, subject_id, semester, control_type
+             FROM curriculum
+             WHERE id = :id
+             FOR UPDATE'
+                );
+            
+            $stmt->execute(['id' => $id]);
+            $entry = $stmt->fetch();
+            
+            if (!$entry) {
+                throw new DomainException(
+                    'Запись учебного плана не найдена.'
+                    );
+            }
+            
+            $changed =
+            (int) $entry['group_id'] !== $data['group_id']
+            || (int) $entry['subject_id'] !== $data['subject_id']
+            || (int) $entry['semester'] !== $data['semester']
+            || $entry['control_type'] !== $data['control_type'];
+            
+            if ($changed) {
+                $stmt = $this->db->prepare(
+                    'SELECT id FROM grades
+                 WHERE curriculum_id = :id
+                 LIMIT 1
+                 FOR UPDATE'
+                    );
+                
+                $stmt->execute(['id' => $id]);
+                
+                if ($stmt->fetchColumn() !== false) {
+                    throw new DomainException(
+                        'Нельзя изменить группу, дисциплину, семестр или форму контроля при наличии записей успеваемости.'
+                        );
+                }
+            }
+            
+            $sql = 'UPDATE curriculum
                 SET group_id = :group_id,
                     subject_id = :subject_id,
                     teacher_id = :teacher_id,
@@ -106,18 +148,28 @@ class Curriculum
                     control_type = :control_type,
                     hours = :hours
                 WHERE id = :id';
-
-        $stmt = $this->db->prepare($sql);
-
-        $stmt->execute([
-            'group_id' => $data['group_id'],
-            'subject_id' => $data['subject_id'],
-            'teacher_id' => $data['teacher_id'],
-            'semester' => $data['semester'],
-            'control_type' => $data['control_type'],
-            'hours' => $data['hours'],
-            'id' => $id
-        ]);
+            
+            $stmt = $this->db->prepare($sql);
+            
+            $stmt->execute([
+                'group_id' => $data['group_id'],
+                'subject_id' => $data['subject_id'],
+                'teacher_id' => $data['teacher_id'],
+                'semester' => $data['semester'],
+                'control_type' => $data['control_type'],
+                'hours' => $data['hours'],
+                'id' => $id
+            ]);
+            
+            $this->db->commit();
+            
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            
+            throw $e;
+        }
     }
 
     public function delete(int $id): void

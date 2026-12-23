@@ -116,6 +116,8 @@ class TeacherGradeController
         $old = Session::get('grade_old', []);
         Session::remove('grade_old');
         
+        $curriculumSignature = Grade::curriculumSignature($curriculum);
+        
         require __DIR__ . '/../views/teacher/grade_form.php';
     }
     
@@ -156,6 +158,16 @@ class TeacherGradeController
             http_response_code(404);
             exit('Студент не найден или недоступен.');
         }
+        
+        $expectedSignature = $_POST['curriculum_signature'] ?? null;
+        
+        if (
+            !is_string($expectedSignature)
+            || $expectedSignature !== Grade::curriculumSignature($curriculum)
+            ) {
+                http_response_code(409);
+                exit('Учебный план был изменён. Откройте ведомость повторно.');
+            }
         
         $controlType = $curriculum['control_type'];
         $mode = $_POST['mode'] ?? '';
@@ -222,7 +234,8 @@ class TeacherGradeController
                     $studentId,
                     $curriculumId,
                     $teacherId,
-                    $data
+                    $data,
+                    $expectedSignature
                     );
                 
                 if (!$saved) {
@@ -244,6 +257,10 @@ class TeacherGradeController
                 
                 exit;
                 
+        } catch (DomainException $e) {
+            http_response_code(409);
+            exit('Учебный план был изменён. Откройте ведомость повторно.');
+            
         } catch (InvalidArgumentException $e) {
             
             Session::set('grade_error', $e->getMessage());

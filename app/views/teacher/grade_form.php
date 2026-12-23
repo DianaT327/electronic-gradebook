@@ -119,7 +119,10 @@ $grade = $old['grade'] ?? $student['grade'] ?? '';
 
         <input type="hidden" name="curriculum_id"
                value="<?= (int) $curriculum['id'] ?>">
-
+               
+        <input type="hidden" name="curriculum_signature"
+           	   value="<?= htmlspecialchars($curriculumSignature, ENT_QUOTES, 'UTF-8') ?>">
+	
         <?php if ($usesPoints): ?>
 
             <div class="form-group">

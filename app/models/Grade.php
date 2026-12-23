@@ -149,43 +149,78 @@ class Grade
             return $result ?: null;
     }
     
+    public static function curriculumSignature(array $curriculum): string
+    {
+        return hash('sha256', implode('|', [
+            $curriculum['group_id'],
+            $curriculum['subject_id'],
+            $curriculum['teacher_id'],
+            $curriculum['semester'],
+            $curriculum['control_type']
+        ]));
+    }
+    
     public function save(
         int $studentId,
         int $curriculumId,
         int $teacherId,
-        array $data
+        array $data,
+        string $expectedSignature
         ): bool
         {
             $this->db->beginTransaction();
             
             try {
                 
-                $checkSql = "
-            SELECT s.id
-            FROM curriculum c
-                    
-            JOIN students s
-                ON s.group_id = c.group_id
-                    
-            WHERE c.id = :curriculum_id
-                AND c.teacher_id = :teacher_id
-                AND s.id = :student_id
-                    
-            FOR UPDATE
-        ";
+                $checkSql = '
+    SELECT group_id, subject_id, teacher_id,
+           semester, control_type
+    FROM curriculum
+    WHERE id = :curriculum_id
+    FOR UPDATE
+';
                 
                 $checkStmt = $this->db->prepare($checkSql);
                 
                 $checkStmt->execute([
-                    'curriculum_id' => $curriculumId,
-                    'teacher_id' => $teacherId,
-                    'student_id' => $studentId
+                    'curriculum_id' => $curriculumId
                 ]);
                 
-                if ($checkStmt->fetchColumn() === false) {
-                    $this->db->rollBack();
-                    return false;
-                }
+                $curriculum = $checkStmt->fetch();
+                
+                if (
+                    !$curriculum
+                    || (int) $curriculum['teacher_id'] !== $teacherId
+                    ) {
+                        $this->db->rollBack();
+                        return false;
+                    }
+                    
+                    if (
+                        self::curriculumSignature($curriculum)
+                        !== $expectedSignature
+                        ) {
+                            throw new DomainException(
+                                'Учебный план был изменён. Откройте ведомость повторно.'
+                                );
+                        }
+                        
+                        $checkStmt = $this->db->prepare(
+                            'SELECT id FROM students
+     WHERE id = :student_id
+       AND group_id = :group_id
+     FOR UPDATE'
+                            );
+                        
+                        $checkStmt->execute([
+                            'student_id' => $studentId,
+                            'group_id' => $curriculum['group_id']
+                        ]);
+                        
+                        if ($checkStmt->fetchColumn() === false) {
+                            $this->db->rollBack();
+                            return false;
+                        }
                 
                 $sql = "
             INSERT INTO grades (
